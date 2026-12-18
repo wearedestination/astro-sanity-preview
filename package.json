@@ -55,7 +55,7 @@
 		"@sanity/astro": "^3.5.0 || ^4.0.0",
 		"@sanity/client": "^8.0.0",
 		"astro": "^7.0.0",
-		"sanity": "^6.0.0"
+		"sanity": "^6.0.0 || ^7.0.0"
 	},
 	"peerDependenciesMeta": {
 		"sanity": {
@@ -64,13 +64,13 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.15",
-		"@sanity/astro": "^3.5.1",
-		"@sanity/client": "^8.6.2",
+		"@sanity/astro": "^4.1.2",
+		"@sanity/client": "^8.18.0",
 		"@types/node": "^24.19.1",
 		"astro": "^7.3.6",
 		"react": "^19.3.0",
 		"react-dom": "^19.3.0",
-		"sanity": "^6.15.0",
+		"sanity": "^7.1.0",
 		"styled-components": "^6.5.3",
 		"tsdown": "^0.23.0",
 		"typescript": "^6.0.3",

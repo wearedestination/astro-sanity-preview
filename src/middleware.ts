@@ -6,18 +6,20 @@ import { isDraftMode } from "./client";
 // site may not be public yet. Whatever it serves stays out of caches and
 // search results.
 export const onRequest: MiddlewareHandler = async (context, next) => {
-	if (context.isPrerendered) return next();
+  if (context.isPrerendered) {
+    return next();
+  }
 
-	const response =
-		context.url.pathname.startsWith("/api/draft-mode/") || isDraftMode(context)
-			? await next()
-			: new Response("Open this preview from the Sanity Studio.", {
-					status: 401,
-					headers: { "Content-Type": "text/plain; charset=utf-8" },
-				});
+  const response =
+    context.url.pathname.startsWith("/api/draft-mode/") || isDraftMode(context)
+      ? await next()
+      : new Response("Open this preview from the Sanity Studio.", {
+          status: 401,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        });
 
-	response.headers.set("Cache-Control", "private, no-store");
-	response.headers.set("X-Robots-Tag", "noindex");
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("X-Robots-Tag", "noindex");
 
-	return response;
+  return response;
 };

@@ -1,8 +1,7 @@
 import { access, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import path from "node:path";
 
-const X_FRAME_OPTIONS =
-	/^[ \t]*- key: ["']?X-Frame-Options["']?[ \t]*\r?\n[ \t]*value: .*\r?\n/gim;
+const X_FRAME_OPTIONS = /^[ \t]*- key: ["']?X-Frame-Options["']?[ \t]*\r?\n[ \t]*value: .*\r?\n/gim;
 const FRAME_ANCESTORS = /frame-ancestors((?:\s+(?:'[^']*'|[^\s;"']+))*)/gi;
 
 /**
@@ -11,32 +10,34 @@ const FRAME_ANCESTORS = /frame-ancestors((?:\s+(?:'[^']*'|[^\s;"']+))*)/gi;
  * which can't allow another origin.
  */
 export function allowFraming(customHttp: string, origins: string[]) {
-	return customHttp
-		.replace(X_FRAME_OPTIONS, "")
-		.replace(FRAME_ANCESTORS, (_, sources: string) => {
-			const kept = sources
-				.trim()
-				.split(/\s+/)
-				.filter((source) => source && source !== "'none'");
+  return customHttp.replaceAll(X_FRAME_OPTIONS, "").replaceAll(FRAME_ANCESTORS, (_, sources: string) => {
+    const kept = sources
+      .trim()
+      .split(/\s+/)
+      .filter((source) => source && source !== "'none'");
 
-			return `frame-ancestors ${[...new Set([...kept, ...origins])].join(" ")}`;
-		});
+    return `frame-ancestors ${[...new Set([...kept, ...origins])].join(" ")}`;
+  });
 }
 
-async function exists(path: string) {
-	return access(path).then(
-		() => true,
-		() => false,
-	);
+async function exists(file: string) {
+  return access(file).then(
+    () => true,
+    () => false,
+  );
 }
 
 /** The nearest `name` in `dir` or a directory above it. */
 export async function findUp(name: string, dir: string) {
-	for (let current = dir; ; current = dirname(current)) {
-		const path = join(current, name);
-		if (await exists(path)) return path;
-		if (dirname(current) === current) return undefined;
-	}
+  for (let current = dir; ; current = path.dirname(current)) {
+    const file = path.join(current, name);
+    if (await exists(file)) {
+      return file;
+    }
+    if (path.dirname(current) === current) {
+      return;
+    }
+  }
 }
 
 /**
@@ -45,16 +46,18 @@ export async function findUp(name: string, dir: string) {
  * `deploy-manifest.json` from there.
  */
 export async function moveDeploymentBundle(bundle: string, outDir: string) {
-	await rm(outDir, { recursive: true, force: true });
-	await rename(bundle, outDir);
+  await rm(outDir, { recursive: true, force: true });
+  await rename(bundle, outDir);
 }
 
 /** Lets `origins` frame the site in the nearest customHttp.yml, if there is one. */
 export async function allowFramingIn(dir: string, origins: string[]) {
-	const file = await findUp("customHttp.yml", dir);
-	if (!file) return undefined;
+  const file = await findUp("customHttp.yml", dir);
+  if (!file) {
+    return;
+  }
 
-	await writeFile(file, allowFraming(await readFile(file, "utf8"), origins));
+  await writeFile(file, allowFraming(await readFile(file, "utf8"), origins));
 
-	return file;
+  return file;
 }

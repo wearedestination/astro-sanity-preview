@@ -36,13 +36,13 @@ import sanity from "@sanity/astro";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-	output: "static",
-	integrations: [
-		sanity({ projectId: "abc123de", dataset: "production", useCdn: false, apiVersion: "2026-09-21" }),
-		sanityPreview(),
-		// Integrations that need a static build, such as astro-purge-css, stay out of the preview build.
-		!isPreviewBuild() && purgeCss(),
-	],
+  output: "static",
+  integrations: [
+    sanity({ projectId: "abc123de", dataset: "production", useCdn: false, apiVersion: "2026-09-21" }),
+    sanityPreview(),
+    // Integrations that need a static build, such as astro-purge-css, stay out of the preview build.
+    !isPreviewBuild() && purgeCss(),
+  ],
 });
 ```
 
@@ -65,8 +65,8 @@ import VisualEditing from "@destination/astro-sanity-preview/VisualEditing.astro
 ---
 
 <body>
-	<slot />
-	<VisualEditing />
+  <slot />
+  <VisualEditing />
 </body>
 ```
 
@@ -78,19 +78,19 @@ renders it for any path rather than only the paths `getStaticPaths` returns.
 
 ### Options
 
-| Option           | Default                                       | Description                                                                                              |
-|------------------|-----------------------------------------------|----------------------------------------------------------------------------------------------------------|
-| `enabled`        | `SANITY_PREVIEW === "true"`                   | Whether this is the preview build.                                                                       |
-| `studioUrl`      | `https://<SANITY_STUDIO_HOST>.sanity.studio` | The Studio that stega-encoded strings link to. Without one, strings aren't encoded.                      |
-| `frameAncestors` | The Studio's origin and `https://www.sanity.io` | Origins allowed to frame the preview on Amplify. Hosted Studios run inside a frame on sanity.io.      |
+| Option           | Default                                         | Description                                                                                      |
+| ---------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `enabled`        | `SANITY_PREVIEW === "true"`                     | Whether this is the preview build.                                                               |
+| `studioUrl`      | `https://<SANITY_STUDIO_HOST>.sanity.studio`    | The Studio that stega-encoded strings link to. Without one, strings aren't encoded.              |
+| `frameAncestors` | The Studio's origin and `https://www.sanity.io` | Origins allowed to frame the preview on Amplify. Hosted Studios run inside a frame on sanity.io. |
 
 ### Environment
 
-| Variable                | Where                         | Description                                                                         |
-|-------------------------|-------------------------------|-------------------------------------------------------------------------------------|
-| `SANITY_PREVIEW`        | The preview app's build       | `true` for the preview build.                                                       |
-| `SANITY_API_READ_TOKEN` | The preview app's build       | A viewer token, which reads drafts and the Studio's preview secrets.                 |
-| `SANITY_STUDIO_HOST`    | `.env`                        | The hosted Studio's name, for `studioUrl`'s default.                                |
+| Variable                | Where                   | Description                                                          |
+| ----------------------- | ----------------------- | -------------------------------------------------------------------- |
+| `SANITY_PREVIEW`        | The preview app's build | `true` for the preview build.                                        |
+| `SANITY_API_READ_TOKEN` | The preview app's build | A viewer token, which reads drafts and the Studio's preview secrets. |
+| `SANITY_STUDIO_HOST`    | `.env`                  | The hosted Studio's name, for `studioUrl`'s default.                 |
 
 ## Studio
 
@@ -103,17 +103,17 @@ import { previewTool } from "@destination/astro-sanity-preview/studio";
 import { defineDocuments } from "sanity/presentation";
 
 export default defineConfig({
-	plugins: [
-		structureTool(),
-		...previewTool(process.env.SANITY_STUDIO_PREVIEW_URL, {
-			resolve: {
-				mainDocuments: defineDocuments([
-					{ route: "/", filter: `_type == "page" && slug.current == "/"` },
-					{ route: "/:slug+", filter: `_type == "page" && slug.current == $slug` },
-				]),
-			},
-		}),
-	],
+  plugins: [
+    structureTool(),
+    ...previewTool(process.env.SANITY_STUDIO_PREVIEW_URL, {
+      resolve: {
+        mainDocuments: defineDocuments([
+          { route: "/", filter: `_type == "page" && slug.current == "/"` },
+          { route: "/:slug+", filter: `_type == "page" && slug.current == $slug` },
+        ]),
+      },
+    }),
+  ],
 });
 ```
 
